@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Employment Cost Gap Calculator</title>
+
+<style>
+body {
+  font-family: Arial;
+  background:#f4f6f8;
+  padding:20px;
+}
+
+.container {
+  max-width:700px;
+  margin:auto;
+  background:#fff;
+  padding:25px;
+  border-radius:10px;
+  box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+h1 {margin-bottom:5px;}
+.subtitle {color:#666; margin-bottom:20px;}
+
+input, select {
+  width:100%;
+  padding:10px;
+  margin-top:8px;
+  margin-bottom:15px;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  background:#111;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+}
+
+.results {
+  margin-top:20px;
+}
+
+.card {
+  background:#f8fafc;
+  padding:15px;
+  margin-bottom:10px;
+  border-radius:8px;
+}
+
+.highlight {
+  background:#eef6ff;
+  border:2px solid #111;
+}
+
+.value {
+  font-size:20px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Real Employment Cost Gap Calculator</h1>
+<p class="subtitle">See the gap between what employees receive and what companies actually pay.</p>
+
+<label>Age Band</label>
+<select id="age">
+  <option value="0">55 & below</option>
+  <option value="1">55-60</option>
+  <option value="2">60-65</option>
+  <option value="3">65-70</option>
+  <option value="4">70+</option>
+</select>
+
+<label>Monthly Salary (SGD)</label>
+<input id="salary" type="number" placeholder="5000">
+
+<button onclick="calc()">Calculate</button>
+
+<div class="results">
+  <div class="card">
+    <div>You Receive (Net Pay)</div>
+    <div id="net" class="value">-</div>
+  </div>
+
+  <div class="card">
+    <div>Company Pays (Total Cost)</div>
+    <div id="cost" class="value">-</div>
+  </div>
+
+  <div class="card highlight">
+    <div>Cost Gap</div>
+    <div id="gap" class="value">-</div>
+  </div>
+</div>
+
+</div>
+
+<script>
+const rates = [
+  {e:0.17, p:0.20},
+  {e:0.16, p:0.18},
+  {e:0.125, p:0.125},
+  {e:0.09, p:0.075},
+  {e:0.075, p:0.05}
+];
+
+function format(n){
+  return "S$" + n.toLocaleString();
+}
+
+function calc(){
+  let salary = Number(document.getElementById("salary").value);
+  let age = document.getElementById("age").value;
+
+  if(!salary){return;}
+
+  let cap = Math.min(salary,8000);
+  let r = rates[age];
+
+  let total = Math.round(cap*(r.e+r.p));
+  let employee = Math.floor(cap*r.p);
+  let employer = total - employee;
+
+  let net = salary - employee;
+  let cost = salary + employer;
+
+  let gap = cost - net;
+  let gapPct = Math.round((gap/net)*100);
+
+  document.getElementById("net").innerText = format(net);
+  document.getElementById("cost").innerText = format(cost);
+  document.getElementById("gap").innerText = format(gap) + " (+"+gapPct+"%)";
+}
+</script>
+
+</body>
+</html>
